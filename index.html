@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="refresh" content="1800" />
     <title>Smart Home Dashboard</title>
-    <link rel="stylesheet" href="./src/styles/main.css?v=weather-tile-spacing" />
+    <link rel="stylesheet" href="./src/styles/main.css?v=amj-prayer-times" />
   </head>
   <body>
     <div class="app-shell">
@@ -55,12 +55,29 @@
           <div id="weather-page" class="content-panel"></div>
         </section>
 
+        <section id="page-prayerTimes" class="page" data-page="prayerTimes" aria-labelledby="prayer-times-heading">
+          <div id="prayer-times-page" class="content-panel">
+            <div class="page-header">
+              <h2 id="prayer-times-heading">Prayer Times</h2>
+              <p id="prayer-times-date"></p>
+            </div>
+            <p id="prayer-times-status" role="status"></p>
+            <dl id="prayer-times-grid" class="prayer-times-grid"></dl>
+            <p class="prayer-times-source"><a href="https://drive.google.com/file/d/1ZGj9mC4gN3auu22_MUk20sLkhM0Xe3Rk/view">AMJ Finland’s 2026 timetable</a> · Helsinki metropolitan area</p>
+            <div class="prayer-times-audio">
+              <p id="azan-label">Azan · Maulana Feroz Alam</p>
+              <audio controls preload="none" aria-labelledby="azan-label" src="https://files.alislam.cloud/audio/nazm/Adhaan-Maulana-Feroz-Alam.mp3"></audio>
+              <a href="https://www.alislam.org/nazms/nazm/adhan-azan?rec=414&amp;t=10">Listen on Al Islam</a>
+            </div>
+          </div>
+        </section>
+
         <section id="page-dailyCode" class="page" data-page="dailyCode">
           <div id="daily-code-page" class="content-panel"></div>
         </section>
       </main>
     </div>
 
-    <script type="module" src="./src/main.js?v=compact-schedule-weather"></script>
+    <script type="module" src="./src/main.js?v=amj-prayer-times"></script>
   </body>
 </html>

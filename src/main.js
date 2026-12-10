@@ -2,6 +2,7 @@ import { fetchElectricityFeed, selectElectricityDays, aggregateHourlyPrices } fr
 import { getDailyCodeForDate } from './services/dailyCodeService.js';
 import { getAveragePrice, getCheapestInterval, getCurrentInterval, getElectricityBarColor, getElectricityBarHeight, getMostExpensiveInterval, getPriceLevel, isCurrentElectricityInterval } from './services/electricityService.js?v=spot-api-v2';
 import { getUpcomingCalendarEvent, getScheduleDateWindow } from './services/scheduleService.js?v=hourly-tiles';
+import { getPrayerTimes } from './services/prayerTimesService.js';
 import { fetchTransportData, getDepartureMinutesUntil, getSortedDepartures } from './services/transportService.js';
 import { fetchWeatherData, getHourlyForecastFromCurrentHour, getThemeForSunPosition, mapWeatherCode } from './services/weatherService.js?v=yodeck-svg-schedule-refresh';
 import { formatCountdown, formatDateLong, formatHHMM, formatHHMMSS, formatPrice, parseHHMM } from './utils/time.js';
@@ -9,6 +10,8 @@ import { formatCountdown, formatDateLong, formatHHMM, formatHHMMSS, formatPrice,
 const state = {
   config: null,
   weather: null,
+  prayerTimes: null,
+  prayerTimetable: null,
   electricity: null,
   electricityRefreshAt: 0,
   liveRefreshRunning: false,
@@ -121,6 +124,49 @@ function renderPages() {
     const isVisible = page.dataset.page === state.activePage;
     page.classList.toggle('active', isVisible);
   });
+  if (state.activePage === 'prayerTimes') refreshPrayerTimes();
+}
+
+async function refreshPrayerTimes(now = new Date()) {
+  const dateKey = getHelsinkiDateKey(now);
+  const previous = state.prayerTimes;
+  if (previous?.dateKey === dateKey && Date.now() < previous.retryAt) return;
+
+  const request = { dateKey, retryAt: Infinity };
+  state.prayerTimes = request;
+  const grid = document.getElementById('prayer-times-grid');
+  const status = document.getElementById('prayer-times-status');
+  document.getElementById('prayer-times-date').textContent =
+    `${state.config.location.name} · ${formatDateLong(now)}`;
+  grid.replaceChildren();
+  status.textContent = 'Loading prayer times…';
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    state.prayerTimetable ??= await fetchJSON('./data/prayer-times/amj-finland-2026.json', {
+      signal: controller.signal,
+    });
+    if (state.prayerTimes !== request) return;
+    const timings = getPrayerTimes(state.prayerTimetable, dateKey);
+    for (const { name, time } of timings) {
+      const tile = document.createElement('div');
+      const label = document.createElement('dt');
+      const value = document.createElement('dd');
+      label.textContent = name;
+      value.textContent = time;
+      tile.append(label, value);
+      grid.append(tile);
+    }
+    status.textContent = timings.length ? '' : 'The published AMJ Finland timetable has no entry for this date.';
+  } catch (error) {
+    if (state.prayerTimes !== request) return;
+    request.retryAt = Date.now() + 60000;
+    status.textContent = 'Prayer times are temporarily unavailable.';
+    console.warn('Unable to load prayer times.', error);
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function renderElectricityChart(intervals, compact = false, split = false, currentDate = new Date()) {
@@ -492,6 +538,7 @@ function startRotation() {
     const nextIndex = currentIndex === enabledPages.length - 1 ? 0 : currentIndex + 1;
     state.activePage = enabledPages[nextIndex];
     renderAll();
+    resetRotationTimer();
   }, (state.config.pages[state.activePage]?.durationSeconds || 20) * 1000);
 }
 
@@ -553,6 +600,7 @@ async function initializeDashboard() {
       renderSummaryPage();
       renderElectricityPage();
       renderSchedulePage();
+      if (state.activePage === 'prayerTimes') refreshPrayerTimes();
     }
   }, 1000);
   setInterval(() => {

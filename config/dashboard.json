@@ -22,6 +22,7 @@
     "schedule": { "enabled": true, "durationSeconds": 30, "label": "Schedule" },
     "transport": { "enabled": false, "durationSeconds": 20, "label": "Public Transport" },
     "weather": { "enabled": true, "durationSeconds": 30, "label": "Weather" },
+    "prayerTimes": { "enabled": true, "durationSeconds": 30, "label": "Prayer Times" },
     "dailyCode": { "enabled": false, "durationSeconds": 15, "label": "Daily Quote" }
   },
   "electricity": {

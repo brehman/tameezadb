@@ -549,6 +549,61 @@ button {
   color: var(--secondary-text);
 }
 
+#prayer-times-page {
+  overflow: auto;
+}
+
+#prayer-times-status:empty {
+  display: none;
+}
+
+.prayer-times-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.prayer-times-grid > div {
+  padding: clamp(12px, 2vw, 28px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--card-background);
+}
+
+.prayer-times-grid dt,
+.prayer-times-source {
+  color: var(--secondary-text);
+}
+
+.prayer-times-grid dd {
+  margin: 6px 0 0;
+  font-size: clamp(1.75rem, 3vw, 3.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-times-source a,
+.prayer-times-audio a {
+  color: inherit;
+}
+
+.prayer-times-audio {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: var(--secondary-text);
+}
+
+.prayer-times-audio p {
+  margin: 0;
+  color: var(--primary-text);
+}
+
+.prayer-times-audio audio {
+  width: min(100%, 360px);
+}
+
 .stats-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

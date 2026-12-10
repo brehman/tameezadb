@@ -57,6 +57,9 @@ Edit `config/dashboard.json` to change:
 - `schedules/U.ics`, `schedules/N.ics`, `schedules/S.ics`, and `schedules/TC.ics` — source calendars
 - `data/schedules/calendar.json` — generated date-specific schedules; build with `npm run build:schedules`
 - `data/electricity/fi-prices.json` — electricity feed updated from the Porssisahko.net v2 API hourly
+- `data/prayer-times/amj-finland-2026.json` — published daily AMJ Finland times for the Helsinki metropolitan area, ordered Fajr, Dhuhr, Asr, Maghrib, and Isha
+
+The Prayer Times page uses the [AMJ Finland 2026 timetable](https://drive.google.com/file/d/1ZGj9mC4gN3auu22_MUk20sLkhM0Xe3Rk/view) and includes manual playback of [Maulana Feroz Alam’s Azan](https://www.alislam.org/nazms/nazm/adhan-azan?rec=414&t=10). Dates outside the published timetable show an unavailable message.
 
 The summary shows U, N, and S's first calendar start and last scheduled end for today, plus the next upcoming TC event. The Schedule page shows events for the selected date in four columns: U, N, S, and TC. Schedule JSON is regenerated from the ICS files when starting locally with `npm start` or `npm run serve`, and by the Pages workflow before deployment.
 
