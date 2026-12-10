@@ -61,6 +61,16 @@ Edit `config/dashboard.json` to change:
 
 The dashboard highlights each scheduled prayer when its Helsinki time arrives and automatically plays [Maulana Feroz Alam’s Azan](https://www.alislam.org/nazms/nazm/adhan-azan?rec=414&t=10) when the browser permits audible autoplay. Use **Stop Azan** to stop playback. The dashboard defers its periodic reload while the prayer alert is visible. Dates outside the [AMJ Finland 2026 timetable](https://drive.google.com/file/d/1ZGj9mC4gN3auu22_MUk20sLkhM0Xe3Rk/view) show an unavailable message on the Prayer Times page.
 
+### Philips 10BDL4551T side LEDs
+
+On the display, enable **Settings → Signage Display → Network Application → SICP Network Port**. The server uses port 5000 and monitor ID 1 by default. From a computer on the same local network, run:
+
+```bash
+python3 scripts/servePhilipsDashboard.py DISPLAY_IP
+```
+
+In the Philips built-in browser, open `http://SERVER_IP:8000/?philipsLed=1`, using the computer's LAN IP for `SERVER_IP`. Leave the server running. Use **Azan test time** on the Prayer Times page to check that both side LEDs turn steady green when audio starts and turn off when playback ends or you press **Stop Azan**. The server also attempts to turn off the LEDs after six minutes if the browser disconnects during playback. [Philips SICP LED documentation](https://www.documents.philips.com/assets/20230614/620e6b3d4f884fe9a748b02100f0b90b.pdf#page=32)
+
 The summary shows U, N, and S's first calendar start and last scheduled end for today, plus the next upcoming TC event. The Schedule page shows events for the selected date in four columns: U, N, S, and TC. Schedule JSON is regenerated from the ICS files when starting locally with `npm start` or `npm run serve`, and by the Pages workflow before deployment.
 
 The Pages workflow refreshes electricity prices hourly before deployment using `https://api.porssisahko.net/v2/latest-prices.json`. Prices are in cents/kWh with VAT already included; no extra VAT is added. The browser checks the deployed JSON every 15 minutes and selects the matching delivery interval as time advances. It does not contact the API directly because the API does not supply browser CORS headers. This is a third-party day-ahead price feed, not a live grid connection. Tomorrow's chart appears when published prices are available. Helsinki dates are recalculated at rendering time so prices roll over at midnight without a new download. The display shows the retrieval timestamp and supplier attribution. Expired or unknown legacy prices are never presented as current; missing data is labelled unavailable/outdated. Electricity supplier margin and grid fees are excluded. Failed workflow refreshes produce a warning; the last valid saved feed may be deployed but expired intervals remain unavailable. Failure to commit the saved feed does not block deployment.

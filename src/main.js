@@ -133,6 +133,9 @@ function startPrayerAlerts() {
   const status = document.getElementById('prayer-alert-status');
   const stop = document.getElementById('stop-azan');
   const audio = document.getElementById('azan-audio');
+  if (new URLSearchParams(location.search).get('philipsLed') === '1') {
+    connectPhilipsAzanLight(audio);
+  }
   const testForm = document.getElementById('azan-test-form');
   const testInput = document.getElementById('azan-test-time');
   const testStatus = document.getElementById('azan-test-status');
@@ -245,6 +248,33 @@ function startPrayerAlerts() {
 
   refreshPrayerTimes().then(checkPrayerTime);
   setInterval(checkPrayerTime, 1000);
+}
+
+function connectPhilipsAzanLight(audio) {
+  let lit = false;
+  let update = Promise.resolve();
+
+  function setLight(on) {
+    if (lit === on) return;
+    lit = on;
+    update = update.then(async () => {
+      const response = await fetch('/api/azan-light', {
+        method: 'POST',
+        body: on ? 'green' : 'off',
+        keepalive: true,
+        signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined,
+      });
+      if (!response.ok) throw new Error(`Philips LED request failed: ${response.status}`);
+    }).catch((error) => console.warn('Unable to control the Philips LEDs.', error));
+  }
+
+  audio.addEventListener('playing', () => setLight(true));
+  for (const event of ['pause', 'ended', 'error']) {
+    audio.addEventListener(event, () => setLight(false));
+  }
+  window.addEventListener('pagehide', () => {
+    if (lit) navigator.sendBeacon('/api/azan-light', 'off');
+  });
 }
 
 async function refreshPrayerTimes(now = new Date()) {
