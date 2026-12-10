@@ -583,25 +583,66 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-.prayer-times-source a,
-.prayer-times-audio a {
+.prayer-times-source a {
   color: inherit;
 }
 
-.prayer-times-audio {
-  display: grid;
-  justify-items: start;
+.azan-test-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.azan-test-form input {
+  background: var(--card-background);
+  color: var(--primary-text);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+
+.azan-test-form p {
+  flex-basis: 100%;
+  margin: 0;
   color: var(--secondary-text);
 }
 
-.prayer-times-audio p {
-  margin: 0;
-  color: var(--primary-text);
+.azan-test-form p:empty {
+  display: none;
 }
 
-.prayer-times-audio audio {
-  width: min(100%, 360px);
+.prayer-alert {
+  position: fixed;
+  z-index: 20;
+  inset: auto 16px 24px;
+  width: min(660px, calc(100% - 32px));
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px);
+  text-align: center;
+  color: #fff;
+  background: #102b49;
+  border: 2px solid #ffd166;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+
+.prayer-alert h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 4rem);
+  color: #ffd166;
+}
+
+.prayer-alert .nav-btn {
+  margin-top: 16px;
+  background: #fff;
+  color: #102b49;
+}
+
+.prayer-alert [hidden] {
+  display: none;
 }
 
 .stats-row {

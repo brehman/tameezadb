@@ -3,9 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="refresh" content="1800" />
     <title>Smart Home Dashboard</title>
-    <link rel="stylesheet" href="./src/styles/main.css?v=amj-prayer-times" />
+    <link rel="stylesheet" href="./src/styles/main.css?v=azan-test" />
   </head>
   <body>
     <div class="app-shell">
@@ -64,11 +63,13 @@
             <p id="prayer-times-status" role="status"></p>
             <dl id="prayer-times-grid" class="prayer-times-grid"></dl>
             <p class="prayer-times-source"><a href="https://drive.google.com/file/d/1ZGj9mC4gN3auu22_MUk20sLkhM0Xe3Rk/view">AMJ Finland’s 2026 timetable</a> · Helsinki metropolitan area</p>
-            <div class="prayer-times-audio">
-              <p id="azan-label">Azan · Maulana Feroz Alam</p>
-              <audio controls preload="none" aria-labelledby="azan-label" src="https://files.alislam.cloud/audio/nazm/Adhaan-Maulana-Feroz-Alam.mp3"></audio>
-              <a href="https://www.alislam.org/nazms/nazm/adhan-azan?rec=414&amp;t=10">Listen on Al Islam</a>
-            </div>
+            <form id="azan-test-form" class="azan-test-form">
+              <label for="azan-test-time">Azan test time (Helsinki)</label>
+              <input id="azan-test-time" type="time" required>
+              <button class="nav-btn" type="submit">Set test</button>
+              <button id="clear-azan-test" class="nav-btn" type="button" disabled>Clear test</button>
+              <p id="azan-test-status" role="status"></p>
+            </form>
           </div>
         </section>
 
@@ -78,6 +79,15 @@
       </main>
     </div>
 
-    <script type="module" src="./src/main.js?v=amj-prayer-times"></script>
+    <aside id="prayer-alert" class="prayer-alert" aria-labelledby="prayer-alert-heading" hidden>
+      <div role="status">
+        <h2 id="prayer-alert-heading"></h2>
+        <p id="prayer-alert-status" hidden></p>
+      </div>
+      <button id="stop-azan" class="nav-btn" type="button" hidden>Stop Azan</button>
+    </aside>
+    <audio id="azan-audio" preload="none" src="https://files.alislam.cloud/audio/nazm/Adhaan-Maulana-Feroz-Alam.mp3" hidden></audio>
+
+    <script type="module" src="./src/main.js?v=azan-test"></script>
   </body>
 </html>

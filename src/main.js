@@ -127,6 +127,126 @@ function renderPages() {
   if (state.activePage === 'prayerTimes') refreshPrayerTimes();
 }
 
+function startPrayerAlerts() {
+  const alert = document.getElementById('prayer-alert');
+  const heading = document.getElementById('prayer-alert-heading');
+  const status = document.getElementById('prayer-alert-status');
+  const stop = document.getElementById('stop-azan');
+  const audio = document.getElementById('azan-audio');
+  const testForm = document.getElementById('azan-test-form');
+  const testInput = document.getElementById('azan-test-time');
+  const testStatus = document.getElementById('azan-test-status');
+  const clearTest = document.getElementById('clear-azan-test');
+  const handled = new Set();
+  const reloadAt = Date.now() + 30 * 60 * 1000;
+  let playing = null;
+  let displayed = null;
+  let displayedMinute = null;
+  let testTime = '';
+  let testId = 0;
+
+  function setTestTime(time, message) {
+    testTime = time;
+    testInput.value = time;
+    testStatus.textContent = message;
+    clearTest.disabled = !time;
+    try {
+      if (time) sessionStorage.setItem('azan-test-time', time);
+      else sessionStorage.removeItem('azan-test-time');
+    } catch {
+      // The test can still run while this page is open.
+    }
+  }
+
+  try {
+    const savedTest = sessionStorage.getItem('azan-test-time');
+    if (savedTest) setTestTime(savedTest, `Test scheduled for ${savedTest} Helsinki time.`);
+  } catch {
+    // Storage may be disabled.
+  }
+
+  testForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const time = testInput.value;
+    if (!time) return;
+    testId += 1;
+    setTestTime(time, `Test scheduled for ${time} Helsinki time.`);
+  });
+  clearTest.addEventListener('click', () => setTestTime('', 'Test cleared.'));
+
+  function finishPlayback() {
+    playing = null;
+    stop.hidden = true;
+  }
+
+  stop.addEventListener('click', () => {
+    finishPlayback();
+    audio.pause();
+    audio.currentTime = 0;
+  });
+  audio.addEventListener('ended', finishPlayback);
+  audio.addEventListener('error', () => {
+    if (!playing) return;
+    finishPlayback();
+    status.textContent = 'Azan audio is unavailable.';
+    status.hidden = false;
+  });
+
+  function checkPrayerTime() {
+    const now = new Date();
+    const dateKey = getHelsinkiDateKey(now);
+    const time = formatHHMM(now);
+    const prayers = getPrayerTimes(state.prayerTimetable ?? {}, dateKey);
+    const due = prayers.filter((prayer) => prayer.time === time);
+    const minute = `${dateKey}:${time}`;
+    const testDue = time === testTime;
+    const key = due.length ? `azan:${minute}` : testDue ? `azan-test:${minute}:${testId}` : null;
+    if (testDue) setTestTime('', `Test triggered at ${time} Helsinki time.`);
+
+    if (key && key !== displayed) {
+      displayed = key;
+      displayedMinute = minute;
+      const title = due.length ? due.map(({ name }) => name).join(' & ') : 'Azan test';
+      heading.textContent = `${title} · ${time}`;
+      status.hidden = true;
+      alert.hidden = false;
+
+      let alreadyHandled = handled.has(key);
+      handled.add(key);
+      try {
+        if (due.length) {
+          alreadyHandled ||= sessionStorage.getItem(key) === '1';
+          sessionStorage.setItem(key, '1');
+        }
+      } catch {
+        // The in-memory record also works when storage is disabled.
+      }
+
+      if (!alreadyHandled) {
+        playing = key;
+        stop.hidden = false;
+        audio.currentTime = 0;
+        audio.play().catch((error) => {
+          if (playing !== key) return;
+          finishPlayback();
+          status.textContent = error.name === 'NotAllowedError'
+            ? 'The browser blocked automatic Azan playback.'
+            : 'Azan audio is unavailable.';
+          status.hidden = false;
+        });
+      }
+    } else if (!key && !playing && minute !== displayedMinute) {
+      displayed = null;
+      alert.hidden = true;
+    }
+
+    if (now.getTime() >= reloadAt && alert.hidden) window.location.reload();
+  }
+
+  refreshPrayerTimes().then(checkPrayerTime);
+  setInterval(checkPrayerTime, 1000);
+}
+
 async function refreshPrayerTimes(now = new Date()) {
   const dateKey = getHelsinkiDateKey(now);
   const previous = state.prayerTimes;
@@ -531,7 +651,7 @@ function startRotation() {
   if (state.rotationPaused) return;
 
   state.rotationHandle = setInterval(() => {
-    if (state.rotationPaused) return;
+    if (state.rotationPaused || document.activeElement?.id === 'azan-test-time') return;
     const enabledPages = state.pageOrder.filter((pageId) => state.config.pages[pageId]?.enabled);
     if (!enabledPages.length) return;
     const currentIndex = enabledPages.indexOf(state.activePage);
@@ -549,6 +669,7 @@ function resetRotationTimer() {
 }
 
 function handleKeydown(event) {
+  if (event.target.closest?.('#azan-test-form')) return;
   if (event.key === 'ArrowRight') {
     cyclePage(1);
   } else if (event.key === 'ArrowLeft') {
@@ -558,7 +679,7 @@ function handleKeydown(event) {
     renderAll();
   } else if (event.key === 'f' || event.key === 'F') {
     document.documentElement.requestFullscreen?.();
-  } else if (event.key === ' ') {
+  } else if (event.key === ' ' && event.target.id !== 'stop-azan') {
     event.preventDefault();
     state.rotationPaused = !state.rotationPaused;
     if (!state.rotationPaused) resetRotationTimer();
@@ -579,6 +700,7 @@ async function initializeDashboard() {
   state.config = await fetchJSON('./config/dashboard.json');
   state.pageOrder = Object.keys(state.config.pages).filter((pageId) => state.config.pages[pageId].enabled);
   state.selectedScheduleDate = getHelsinkiDateKey();
+  startPrayerAlerts();
   state.schedules = await loadSchedules();
   state.weather = await fetchWeatherData(state.config.location.latitude, state.config.location.longitude).catch(() => null);
   state.electricity = await fetchElectricityFeed(state.config.electricity.sourceUrl);
@@ -600,7 +722,7 @@ async function initializeDashboard() {
       renderSummaryPage();
       renderElectricityPage();
       renderSchedulePage();
-      if (state.activePage === 'prayerTimes') refreshPrayerTimes();
+      refreshPrayerTimes();
     }
   }, 1000);
   setInterval(() => {
