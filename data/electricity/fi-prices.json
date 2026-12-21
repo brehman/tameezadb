@@ -3,7 +3,7 @@
   "country": "FI",
   "timezone": "Europe/Helsinki",
   "source": "https://api.porssisahko.net/v2/latest-prices.json",
-  "fetchedAt": "2026-12-21T02:13:54.346Z",
+  "fetchedAt": "2026-12-21T09:07:33.046Z",
   "currency": "cents/kWh",
   "includesVat": true,
   "intervals": [
